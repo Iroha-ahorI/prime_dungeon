@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>分数ダンジョン</title>
+
+    <style>
+        :root {
+            font-family: system-ui, 'Hiragino Kaku Gothic ProN', sans-serif;
+            color: #f3edda;
+            background: #101b2d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 50% 0, #344b65, #101b2d 70%);
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 12px;
+            padding: 13px 18px;
+            background: #efb94f;
+            color: #262019;
+            font-weight: 800;
+        }
+
+        button:hover {
+            filter: brightness(1.08);
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: default;
+        }
+
+        .ghost {
+            background: #2e435b;
+            color: #f7f2e8;
+            border: 1px solid #4b647f;
+        }
+
+        .shell {
+            max-width: 1050px;
+            margin: auto;
+            padding: 23px 16px;
+        }
+
+        .head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: clamp(25px, 5vw, 38px);
+            margin: 0;
+            color: #ffd36b;
+        }
+
+        .tag {
+            color: #b6c5d8;
+            font-size: 13px;
+        }
+
+        .panel {
+            border: 1px solid #547089;
+            background: #182a40e8;
+            border-radius: 21px;
+            padding: 21px;
+            margin-top: 18px;
+            box-shadow: 0 14px 35px #020a1740;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 230px 1fr;
+            gap: 20px;
+        }
+
+        .score {
+            align-self: start;
+        }
+
+        .scores {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+        }
+
+        .scores li {
+            padding: 8px;
+            border-bottom: 1px solid #3a526d;
+            color: #dce7f4;
+        }
+
+        .small {
+            font-size: 13px;
+            color: #b9c9db;
+        }
+
+        .modegrid,
+        .chars {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .choice {
+            min-height: 100px;
+            text-align: center;
+            display: grid;
+            place-content: center;
+            gap: 9px;
+            font-size: 19px;
+        }
+
+        .choice strong {
+            font-size: 24px;
+        }
+
+        .choice span {
+            font-size: 12px;
+        }
+
+        .selected {
+            outline: 3px solid #fff0b9;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .dungeon {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 14px 0 20px;
+        }
+
+        .step {
+            width: 35px;
+            height: 35px;
+            background: #35516a;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .step.done {
+            background: #368f6c;
+        }
+
+        .step.now {
+            background: #efb94f;
+            color: #151c27;
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .badge {
+            background: #2c4560;
+            border-radius: 999px;
+            padding: 8px 15px;
+        }
+
+        .question {
+            font-size: clamp(22px, 4vw, 32px);
+            line-height: 1.6;
+            text-align: center;
+            margin: 16px 0;
+        }
+
+        .fractions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .frac {
+            display: inline-flex;
+            vertical-align: middle;
+            flex-direction: column;
+            align-items: center;
+            font-size: 1.35em;
+            min-width: 45px;
+            line-height: 1.25;
+        }
+
+        .frac .num {
+            border-bottom: 2px solid currentColor;
+            width: 100%;
+            text-align: center;
+            padding: 3px 5px;
+        }
+
+        .frac .den {
+            padding: 3px 5px;
+        }
+
+        .inputs {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin: 14px auto 20px;
+        }
+
+        .finput {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .finput input {
+            width: 90px;
+            max-width: 32vw;
+            background: #edf6ff;
+            color: #152c41;
+            text-align: center;
+            padding: 11px 5px;
+            border: 2px solid #8bb3d8;
+            border-radius: 8px;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .finput .line {
+            width: 100%;
+            height: 3px;
+            background: #f5edd7;
+        }
+
+        .label {
+            font-size: 12px;
+            color: #b9c9db;
+        }
+
+        .notice {
+            min-height: 30px;
+            text-align: center;
+            color: #ffe09a;
+            font-weight: 700;
+        }
+
+        .big {
+            font-size: 42px;
+        }
+
+        .result {
+            font-size: 25px;
+            color: #ffe18e;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media(max-width:720px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .score {
+                order: 2;
+            }
+
+            .modegrid {
+                grid-template-columns: 1fr;
+            }
+
+            .chars {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .scores {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+
+            .scores li {
+                border: 0;
+                background: #243e57;
+                border-radius: 7px;
+            }
+
+            .shell {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="shell">
+
+        <header class="head">
+            <div>
+                <h1 class="logo">⚔️ 分数ダンジョン</h1>
+                <div class="tag">6階層の謎を解いて、宝箱とボスに挑戦！</div>
+            </div>
+
+            <button id="homeBtn" class="ghost hidden">⌂ ホーム</button>
+        </header>
+
+        <div class="layout">
+
+            <aside class="panel score">
+                <h3>🏆 過去の自己ベスト TOP 5</h3>
+
+                <div class="small" id="boardMode">
+                    モードを選んでください
+                </div>
+
+                <ol class="scores" id="board"></ol>
+
+                <p class="small">
+                    ※このブラウザ内の記録を表示。ほかのプレイヤーとは比較しません。
+                </p>
+            </aside>
+
+            <section class="panel">
+
+                <!-- ホーム画面 -->
+                <div id="home">
+
+                    <h2>冒険するダンジョンを選ぼう</h2>
+
+                    <p class="small">
+                        工夫なし版：キャラクターは毎回ランダム。レベル支援はありません。
+                    </p>
+
+                    <div class="modegrid" id="modeButtons">
+
+                        <button class="choice" data-mode="reduce">
+                            🔷 約分ダンジョン
+                            <span>分数を一番簡単な形に</span>
+                        </button>
+
+                        <button class="choice" data-mode="common">
+                            🟢 通分ダンジョン
+                            <span>分母をそろえよう</span>
+                        </button>
+
+                        <button class="choice" data-mode="mixed">
+                            🟣 分数ダンジョン
+                            <span>約分と通分に挑戦</span>
+                        </button>
+
+                    </div>
+
+                    <p class="notice" id="homeNote">
+                        モードを選択してください
+                    </p>
+
+                    <div class="center">
+                        <button id="startBtn" disabled>
+                            冒険スタート →
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- ゲーム画面 -->
+                <div id="game" class="hidden">
+
+                    <div class="stats">
+                        <span class="badge" id="modeBadge"></span>
+                        <span class="badge" id="charBadge"></span>
+                        <span class="badge" id="coinsBadge"></span>
+                        <span class="badge" id="timeBadge"></span>
+                    </div>
+
+                    <div class="dungeon" id="steps"></div>
+
+                    <h2 class="center" id="stageTitle"></h2>
+
+                    <p class="small center" id="prompt"></p>
+
+                    <div class="question" id="question"></div>
+
+                    <div class="inputs" id="answer"></div>
+
+                    <div class="notice" id="feedback" aria-live="polite"></div>
+
+                    <div class="center">
+                        <button id="submitBtn">回答する</button>
+                        <button class="hidden" id="nextBtn">次へ →</button>
+                    </div>
+
+                </div>
+
+                <!-- 結果画面 -->
+                <div id="finish" class="hidden center">
+
+                    <div class="big">🏆</div>
+
+                    <h2>冒険終了！</h2>
+
+                    <p id="finishText"></p>
+
+                    <p class="result" id="finalScore"></p>
+
+                    <p class="small" id="finishDetail"></p>
+
+                    <button id="againBtn">ホームに戻る</button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+        (() => {
+            'use strict';
+
+            // ==========================================
+            // 基本設定
+            // ==========================================
+
+            const $ = id => document.getElementById(id);
+
+            const modes = {
+                reduce: '約分ダンジョン',
+                common: '通分ダンジョン',
+                mixed: '分数ダンジョン'
+            };
+
+            const numbers = [2, 3, 5, 6, 12, 17];
+
+            const histKey = 'fractionDungeonScoresV1';
+
+            let mode = null;
+            let game = null;
+            let ticker = null;
+            let lock = false;
+
+            const randint = (a, b) =>
+                a + Math.floor(Math.random() * (b - a + 1));
+
+            const pick = a =>
+                a[randint(0, a.length - 1)];
+
+
+            // ==========================================
+            // 数学処理
+            // ==========================================
+
+            function gcd(a, b) {
+                a = Math.abs(a);
+                b = Math.abs(b);
+
+                while (b) {
+                    [a, b] = [b, a % b];
+                }
+
+                return a;
+            }
+
+            function lcm(a, b) {
+                return a / gcd(a, b) * b;
+            }
+
+            function fraction(n, d) {
+                return `
+                    <span class="frac">
+                        <span class="num">${n}</span>
+                        <span class="den">${d}</span>
+                    </span>
+                `;
+            }
+
+
+            // ==========================================
+            // 履歴・リーダーボード
+            // ==========================================
+
+            function readHistory() {
+                try {
+                    const h = JSON.parse(
+                        localStorage.getItem(histKey) || '{}'
+                    );
+
+                    return h && typeof h === 'object' ? h : {};
+
+                } catch {
+                    return {};
+                }
+            }
+
+            function board() {
+                let list = (readHistory()[mode] || [])
+                    .filter(x => Number.isFinite(x.score))
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, 5);
+
+                $('boardMode').textContent = mode
+                    ? modes[mode]
+                    : 'モードを選んでください';
+
+                $('board').innerHTML = mode
+                    ? (
+                        list.length
+                            ? list.map(
+                                (r, i) =>
+                                    `<li>${i + 1}位　🪙 ${r.score} コイン</li>`
+                            ).join('')
+                            : '<li>まだ記録がありません</li>'
+                    )
+                    : '';
+            }
+
+            function save(score) {
+                try {
+                    let h = readHistory();
+
+                    h[mode] = [
+                        ...(h[mode] || []),
+                        {
+                            score,
+                            date: new Date().toISOString()
+                        }
+                    ]
+                        .sort((a, b) => b.score - a.score)
+                        .slice(0, 5);
+
+                    localStorage.setItem(
+                        histKey,
+                        JSON.stringify(h)
+                    );
+
+                } catch (e) {
+                    console.warn(
+                        '記録を保存できませんでした',
+                        e
+                    );
+                }
+            }
+
+
+            // ==========================================
+            // 画面管理
+            // ==========================================
+
+            function show(page) {
+                for (const id of ['home', 'game', 'finish']) {
+                    $(id).classList.toggle(
+                        'hidden',
+                        page !== id
+                    );
+                }
+
+                $('homeBtn').classList.toggle(
+                    'hidden',
+                    page === 'home'
+                );
+            }
+
+            function home() {
+                clearInterval(ticker);
+
+                game = null;
+                lock = false;
+                mode = null;
+
+                document.querySelectorAll('[data-mode]')
+                    .forEach(b => b.classList.remove('selected'));
+
+                $('startBtn').disabled = true;
+
+                $('homeNote').textContent =
+                    'モードを選択してください';
+
+                board();
+                show('home');
+            }
+
+
+            // ==========================================
+            // モード選択
+            // ==========================================
+
+            document.querySelectorAll('[data-mode]')
+                .forEach(b => b.addEventListener('click', () => {
+
+                    mode = b.dataset.mode;
+
+                    document.querySelectorAll('[data-mode]')
+                        .forEach(x => {
+                            x.classList.toggle(
+                                'selected',
+                                x === b
+                            );
+                        });
+
+                    $('startBtn').disabled = false;
+
+                    $('homeNote').textContent =
+                        modes[mode] + 'を選択中';
+
+                    board();
+                }));
+
+
+            // ==========================================
+            // 約分問題の生成
+            // ==========================================
+
+            function reduceQuestion(boss) {
+                let a, b;
+
+                if (boss) {
+                    const factors = [
+                        6, 10, 12, 14, 15, 18, 20,
+                        21, 22, 24, 26, 28, 30
+                    ];
+
+                    const div = pick(factors);
+
+                    const x = randint(1, 3);
+                    const y = randint(x + 1, 4);
+
+                    a = div * x;
+                    b = div * y;
+
+                } else {
+                    a = game.n;
+
+                    if (Math.random() < .2) {
+                        const options = [];
+
+                        for (let k = a; k <= 50; k++) {
+                            if (gcd(a, k) === 1) {
+                                options.push(k);
+                            }
+                        }
+
+                        b = pick(options);
+
+                    } else {
+                        const options = [];
+
+                        for (let k = a; k <= 50; k++) {
+                            if (gcd(a, k) > 1) {
+                                options.push(k);
+                            }
+                        }
+
+                        b = pick(options);
+                    }
+                }
+
+                return {
+                    type: 'reduce',
+                    a,
+                    b,
+                    key: `R:${a}:${b}`,
+                    text: `${fraction(a, b)}`,
+                    prompt: '次の分数を既約分数にしよう（すでに既約分数ならそのまま）'
+                };
+            }
+
+
+            // ==========================================
+            // 通分問題の生成
+            // ==========================================
+
+            function commonQuestion(boss) {
+                const a = game.n;
+
+                const b = boss
+                    ? randint(15, 20)
+                    : randint(2, 10);
+
+                return {
+                    type: 'common',
+                    a,
+                    b,
+                    key: `C:${a}:${b}`,
+                    text: `${fraction(1, a)}　と　${fraction(1, b)}`,
+                    prompt: '2つの単位分数を通分しよう（最小公倍数以外でもOK）'
+                };
+            }
+
+
+            // ==========================================
+            // 足し算問題の生成
+            // ==========================================
+
+            function addQuestion() {
+                let a, b, c, d;
+
+                do {
+                    b = randint(2, 30);
+                    d = randint(2, 30);
+                } while (b === d);
+
+                a = randint(1, b - 1);
+                c = randint(1, d - 1);
+
+                return {
+                    type: 'add',
+                    a,
+                    b,
+                    c,
+                    d,
+                    key: `A:${a}:${b}:${c}:${d}`,
+                    text: `${fraction(a, b)} ＋ ${fraction(c, d)}`,
+                    prompt: '異分母の足し算。答えは既約分数で（仮分数もOK）'
+                };
+            }
+
+
+            // ==========================================
+            // 問題生成・重複防止
+            // ==========================================
+
+            function generate(boss) {
+
+                for (let attempt = 0; attempt < 1000; attempt++) {
+
+                    const type = boss
+                        ? (
+                            mode === 'reduce'
+                                ? 'reduce'
+                                : mode === 'common'
+                                    ? 'common'
+                                    : 'add'
+                        )
+                        : (
+                            mode === 'mixed'
+                                ? pick(['reduce', 'common'])
+                                : mode
+                        );
+
+                    const q = type === 'reduce'
+                        ? reduceQuestion(boss)
+                        : type === 'common'
+                            ? commonQuestion(boss)
+                            : addQuestion();
+
+                    if (!game.used.has(q.key)) {
+                        game.used.add(q.key);
+                        return q;
+                    }
+                }
+
+                throw Error('問題生成に失敗しました');
+            }
+
+
+            // ==========================================
+            // 解答欄の生成
+            // ==========================================
+
+            function inp(label) {
+                return `
+                    <label class="finput">
+                        <span class="label">${label}</span>
+                        <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            inputmode="numeric"
+                            aria-label="${label}"
+                            required
+                        >
+                    </label>
+                `;
+            }
+
+            function fields() {
+                return `
+                    <div class="finput">
+                        ${inp('分子')}
+                        <div class="line"></div>
+                        ${inp('分母')}
+                    </div>
+                `;
+            }
+
+
+            // ==========================================
+            // ステージ表示
+            // ==========================================
+
+            function stage() {
+                lock = false;
+
+                game.boss = game.index === 6;
+                game.q = generate(game.boss);
+                game.start = Date.now();
+
+                $('feedback').textContent = '';
+
+                $('submitBtn').classList.remove('hidden');
+                $('nextBtn').classList.add('hidden');
+
+                $('stageTitle').textContent = game.boss
+                    ? '👑 ボス戦'
+                    : '地下 ' + (game.index + 1) + ' 階';
+
+                $('prompt').textContent = game.q.prompt;
+
+                $('question').innerHTML = game.q.text;
+
+                $('answer').innerHTML =
+                    game.q.type === 'common'
+                        ? fields() + '<span>と</span>' + fields()
+                        : fields();
+
+                $('answer').querySelector('input').focus();
+
+                refresh();
+
+                clearInterval(ticker);
+                ticker = setInterval(refresh, 500);
+            }
+
+
+            // ==========================================
+            // ゲーム情報の更新
+            // ==========================================
+
+            function refresh() {
+                if (!game) return;
+
+                $('modeBadge').textContent = modes[mode];
+
+                $('charBadge').textContent =
+                    '🧙 持ち番号 ' + game.n;
+
+                $('coinsBadge').textContent =
+                    '🪙 ' + score(false) + ' コイン';
+
+                $('timeBadge').textContent = lock
+                    ? '回答済み'
+                    : Math.floor(
+                        (Date.now() - game.start) / 1000
+                    ) + ' 秒';
+
+                $('steps').innerHTML = Array.from(
+                    { length: 7 },
+                    (_, i) => `
+                        <span class="step ${
+                            i < game.index
+                                ? 'done'
+                                : i === game.index
+                                    ? 'now'
+                                    : ''
+                        }">
+                            ${i === 6 ? '👑' : i + 1}
+                        </span>
+                    `
+                ).join('');
+            }
+
+
+            // ==========================================
+            // コイン計算
+            // ==========================================
+
+            function score(includeBoss) {
+                return Math.max(
+                    200,
+                    500 - 50 * game.mistakes
+                )
+                    + game.speedCoins
+                    + (
+                        includeBoss && game.bossWon
+                            ? 50 * game.n
+                            : 0
+                    );
+            }
+
+
+            // ==========================================
+            // 入力値の取得
+            // ==========================================
+
+            function values() {
+                const ins = [
+                    ...$('answer').querySelectorAll('input')
+                ];
+
+                let a = ins.map(x => x.value.trim());
+
+                if (
+                    a.some(
+                        x =>
+                            !/^\d+$/.test(x)
+                            || Number(x) < 1
+                            || !Number.isSafeInteger(Number(x))
+                    )
+                ) {
+                    return null;
+                }
+
+                return a.map(Number);
+            }
+
+
+            // ==========================================
+            // 正誤判定
+            // ==========================================
+
+            function correct(v, q) {
+
+                if (q.type === 'reduce') {
+                    const g = gcd(q.a, q.b);
+
+                    return v[0] === q.a / g
+                        && v[1] === q.b / g;
+                }
+
+                if (q.type === 'common') {
+                    const [x, y, z, w] = v;
+
+                    return y === w
+                        && x * q.a === y
+                        && z * q.b === w;
+                }
+
+                const n = q.a * q.d + q.c * q.b;
+                const d = q.b * q.d;
+                const g = gcd(n, d);
+
+                return v[0] === n / g
+                    && v[1] === d / g;
+            }
+
+
+            // ==========================================
+            // 回答処理
+            // ==========================================
+
+            function submit() {
+                if (lock || !game) return;
+
+                const v = values();
+
+                if (!v) {
+                    $('feedback').textContent =
+                        '分子と分母に1以上の整数を入力してください';
+                    return;
+                }
+
+                lock = true;
+
+                clearInterval(ticker);
+
+                const sec = (Date.now() - game.start) / 1000;
+
+                const ok = correct(v, game.q);
+
+                if (game.boss) {
+
+                    game.bossWon = ok;
+
+                    $('feedback').textContent = ok
+                        ? `🎉 ボスを撃破！ +${50 * game.n}コイン`
+                        : 'ボスに敗北。追加ボーナスはありません。';
+
+                } else if (ok) {
+
+                    game.correct++;
+
+                    let bonus =
+                        sec <= 30 && Math.random() < 1 / game.n;
+
+                    if (bonus) {
+                        game.speedCoins += 20;
+                    }
+
+                    $('feedback').textContent = bonus
+                        ? '✨ 正解！ ボーナス財宝 +20コイン！'
+                        : '✅ 正解！ 次の階へ進もう';
+
+                } else {
+
+                    game.mistakes++;
+
+                    $('feedback').textContent =
+                        '❌ 不正解。財宝 -50コイン（下限200）。次の階へ進もう';
+                }
+
+                $('submitBtn').classList.add('hidden');
+                $('nextBtn').classList.remove('hidden');
+
+                $('nextBtn').textContent = game.boss
+                    ? '結果を見る →'
+                    : game.index === 5
+                        ? '財宝を獲得し、ボス戦へ →'
+                        : '次の階へ →';
+
+                refresh();
+            }
+
+
+            // ==========================================
+            // 次のステージへ
+            // ==========================================
+
+            function next() {
+                if (!lock) return;
+
+                if (game.boss) {
+                    finish();
+                    return;
+                }
+
+                game.index++;
+
+                if (game.index === 6) {
+                    $('feedback').textContent =
+                        '宝箱を発見！';
+                }
+
+                stage();
+            }
+
+
+            // ==========================================
+            // ゲーム開始
+            // ==========================================
+
+            function start() {
+                if (!mode) return;
+
+                game = {
+                    n: pick(numbers),
+                    index: 0,
+                    used: new Set(),
+                    correct: 0,
+                    mistakes: 0,
+                    speedCoins: 0,
+                    bossWon: false,
+                    boss: false
+                };
+
+                show('game');
+                stage();
+            }
+
+
+            // ==========================================
+            // ゲーム終了
+            // ==========================================
+
+            function finish() {
+                clearInterval(ticker);
+
+                const total = score(true);
+
+                save(total);
+                board();
+
+                $('finishText').textContent = game.bossWon
+                    ? 'ボスを倒して財宝を増やした！'
+                    : '宝箱を手に入れた！ ボスは次回リベンジ！';
+
+                $('finalScore').textContent =
+                    '🪙 ' + total + ' コイン';
+
+                $('finishDetail').textContent =
+                    `通常問題：${game.correct}/6問正解 ｜ ` +
+                    `通常ボーナス：${game.speedCoins}コイン ｜ ` +
+                    `ボス報酬：${game.bossWon ? 50 * game.n : 0}コイン`;
+
+                show('finish');
+            }
+
+
+            // ==========================================
+            // ボタンのイベント登録
+            // ==========================================
+
+            $('startBtn').addEventListener('click', start);
+
+            $('submitBtn').addEventListener('click', submit);
+
+            $('nextBtn').addEventListener('click', next);
+
+            $('homeBtn').addEventListener('click', home);
+
+            $('againBtn').addEventListener('click', home);
+
+            $('answer').addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submit();
+                }
+            });
+
+            board();
+
+        })();
+    </script>
+
+</body>
+</html>
